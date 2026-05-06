@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Binomo Signal Bot Pro</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* ভিডিও ব্যাকগ্রাউন্ড */
+        #bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            object-fit: cover;
+            filter: brightness(0.4) contrast(1.2);
+        }
+
+        .container {
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            z-index: 10;
+        }
+
+        /* রোবট ইমেজ */
+        .robot-box img {
+            width: 180px;
+            filter: drop-shadow(0 0 20px #00d4ff);
+            margin-bottom: -15px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* মেইন কার্ড ডিজাইন */
+        .bot-card {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            border-radius: 20px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+
+        .label-text { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 5px; text-align: center;}
+
+        /* মার্কেট ড্রপডাউন বাটন */
+        .market-dropdown {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            color: #f1c40f;
+            border: 1px solid #444;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            outline: none;
+            cursor: pointer;
+            text-align-last: center; /* লেখা মাঝখানে রাখার জন্য */
+        }
+
+        /* সিগন্যাল বক্স */
+        .signal-box {
+            height: 85px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: 900;
+            transition: all 0.5s ease;
+            background: #222;
+            border: 1px solid #333;
+        }
+        
+        .signal-header { font-size: 12px; margin-bottom: 2px; color: #aaa; }
+        .signal-main-text { font-size: 28px; }
+
+        /* সিগন্যাল কালারগুলো */
+        .analyzing { background: #f1c40f; color: #000; box-shadow: 0 0 20px #f1c40f; }
+        .up { background: #00ff88; color: #000; box-shadow: 0 0 30px #00ff88; border: none; }
+        .down { background: #ff1744; color: #fff; box-shadow: 0 0 30px #ff1744; border: none; }
+
+        /* টাইমার বাটন */
+        .timer-btn {
+            width: 100%;
+            background: #f1c40f;
+            color: #000;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            border: none;
+            text-transform: uppercase;
+        }
+
+        /* গেট সিগন্যাল বাটন */
+        .get-signal-btn {
+            width: 100%;
+            padding: 18px;
+            background: #34495e;
+            color: #fff;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        /* টেলিগ্রাম জয়েন সেকশন */
+        .tg-container {
+            margin-top: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            text-decoration: none;
+            display: block;
+        }
+
+        .tg-text { color: #fff; font-size: 12px; }
+        .tg-blue { color: #00d4ff; font-weight: bold; text-decoration: underline; }
+
+    </style>
+</head>
+<body>
+
+    <video autoplay muted loop playsinline id="bg-video">
+        <source src="background-video.mp4" type="video/mp4">
+    </video>
+
+    <div class="container">
+        <div class="robot-box">
+            <img src="robot.png" alt="Robot">
+        </div>
+
+        <div class="bot-card">
+            <div class="label-text">ASSET</div>
+            
+            <select class="market-dropdown" id="market-select">
+                <option value="CRYPTO IDX">CRYPTO IDX</option>
+                <option value="EUR/USD (OTC)">EUR/USD (OTC)</option>
+                <option value="AUD/CAD (OTC)">AUD/CAD (OTC)</option>
+                <option value="BITCOIN">BITCOIN</option>
+                <option value="ALTCOIN">ALTCOIN</option>
+            </select>
+
+            <div id="signal-display" class="signal-box">
+                <div class="signal-header" id="sig-head">SIGNAL: --</div>
+                <div class="signal-main-text" id="sig-main">READY</div>
+            </div>
+
+            <div class="label-text">TIME</div>
+            <button class="timer-btn">1 MINUTE</button>
+
+            <div class="label-text">ACTION</div>
+            <button class="get-signal-btn" onclick="startAnalysis()" id="main-btn">GET SIGNAL</button>
+
+            <a href="https://t.me/your_telegram_link" target="_blank" class="tg-container">
+                <span class="tg-text">👉 বাইনামো সিগনাল টেলিগ্রাম জয়েন: <span class="tg-blue">Join Telegram Channel</span></span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function startAnalysis() {
+            const display = document.getElementById('signal-display');
+            const sigHead = document.getElementById('sig-head');
+            const sigMain = document.getElementById('sig-main');
+            const btn = document.getElementById('main-btn');
+
+            btn.disabled = true;
+            display.className = "signal-box analyzing";
+            sigHead.innerText = "WAITING...";
+            sigMain.innerText = "ANALYZING";
+
+            setTimeout(() => {
+                const results = ["UP", "DOWN"];
+                const final = results[Math.floor(Math.random() * results.length)];
+                
+                sigHead.innerText = "SIGNAL: " + final;
+                sigMain.innerText = final + (final === "UP" ? " ⬆️" : " ⬇️");
+                
+                if(final === "UP") {
+                    display.className = "signal-box up";
+                } else {
+                    display.className = "signal-box down";
+                }
+                
+                btn.disabled = false;
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
